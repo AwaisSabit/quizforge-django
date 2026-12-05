@@ -72,3 +72,53 @@ class QuestionForm(forms.ModelForm):
         if commit:
             question.save()
         return question
+
+
+class CodeQuestionForm(forms.Form):
+    """A teacher writes a Python code-output question.
+
+    The snippet is never executed by the app — the teacher supplies the
+    correct output and three wrong outputs, and students pick one.
+    """
+
+    question_text = forms.CharField(
+        label="Question",
+        initial="What does this code print?",
+        widget=forms.Textarea(attrs={"rows": 2}),
+    )
+    code = forms.CharField(
+        label="Python code",
+        widget=forms.Textarea(attrs={"rows": 6, "class": "font-monospace"}),
+    )
+    correct_output = forms.CharField(
+        label="Correct output",
+        widget=forms.Textarea(attrs={"rows": 2}),
+        help_text="Exactly what the code prints.",
+    )
+    wrong_output_1 = forms.CharField(label="Wrong output 1", widget=forms.Textarea(attrs={"rows": 2}))
+    wrong_output_2 = forms.CharField(label="Wrong output 2", widget=forms.Textarea(attrs={"rows": 2}))
+    wrong_output_3 = forms.CharField(label="Wrong output 3", widget=forms.Textarea(attrs={"rows": 2}))
+    difficulty = forms.ChoiceField(choices=Question._meta.get_field("difficulty").choices)
+
+    def build_question(self, topic, created_by):
+        """Return an unsaved code-output Question with shuffled options."""
+        import random
+
+        options = [
+            self.cleaned_data["correct_output"].strip(),
+            self.cleaned_data["wrong_output_1"].strip(),
+            self.cleaned_data["wrong_output_2"].strip(),
+            self.cleaned_data["wrong_output_3"].strip(),
+        ]
+        random.shuffle(options)
+        return Question(
+            topic=topic,
+            question_type=Question.TYPE_CODE,
+            question_text=self.cleaned_data["question_text"].strip(),
+            code=self.cleaned_data["code"],
+            options=options,
+            correct_answer=self.cleaned_data["correct_output"].strip(),
+            difficulty=self.cleaned_data["difficulty"],
+            source=Question.SOURCE_BANK,
+            created_by=created_by,
+        )

@@ -5,7 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .decorators import teacher_required
-from .forms import FactForm, QuestionForm, TopicForm
+from .forms import CodeQuestionForm, FactForm, QuestionForm, TopicForm
 from .generator import generate_questions_for_topic
 from .models import Question, Topic
 
@@ -89,6 +89,26 @@ def question_add(request, pk):
     return render(
         request,
         "quizzes/question_form.html",
+        {"form": form, "topic": topic},
+    )
+
+
+@teacher_required
+def question_add_code(request, pk):
+    """A teacher writes a code-output question for the bank."""
+    topic = get_object_or_404(Topic, pk=pk)
+    if request.method == "POST":
+        form = CodeQuestionForm(request.POST)
+        if form.is_valid():
+            question = form.build_question(topic, created_by=request.user)
+            question.save()
+            messages.success(request, "Code-output question added to the bank.")
+            return redirect("question_list", pk=topic.pk)
+    else:
+        form = CodeQuestionForm()
+    return render(
+        request,
+        "quizzes/question_code_form.html",
         {"form": form, "topic": topic},
     )
 

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Write a code question — QuizForge{% endblock %}
+
+{% block content %}
+<h1>Write a code-output question for {{ topic.name }}</h1>
+<p class="text-muted">QuizForge never runs this code — you supply the correct output and three wrong outputs, and students pick the right one.</p>
+<form method="post" class="col-md-8">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn btn-primary" type="submit">Add to bank</button>
+  <a class="btn btn-link" href="{% url 'question_list' topic.pk %}">Back to bank</a>
+</form>
+{% endblock %}
