@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Teacher dashboard — QuizForge{% endblock %}
+
+{% block content %}
+<h1>Teacher dashboard</h1>
+<p class="text-muted">Your topics: {{ topic_count }} · Your questions: {{ question_count }}</p>
+
+<h2 class="mt-4">Results per quiz</h2>
+{% if quiz_rows %}
+<table class="table">
+  <thead><tr><th>Quiz</th><th>Average score</th><th>Completions</th><th></th></tr></thead>
+  <tbody>
+    {% for row in quiz_rows %}
+    <tr>
+      <td>{{ row.quiz.title }}</td>
+      <td>{{ row.average_percent }}%</td>
+      <td>{{ row.completions }}</td>
+      <td><a href="{% url 'quiz_detail' row.quiz.pk %}">View quiz</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>You have not assembled any quizzes yet.</p>
+{% endif %}
+
+<h2 class="mt-4">Hardest questions</h2>
+<p class="text-muted">Questions your students get wrong most often, lowest success rate first.</p>
+{% if hardest %}
+<table class="table">
+  <thead><tr><th>Question</th><th>Quiz</th><th>Success rate</th></tr></thead>
+  <tbody>
+    {% for row in hardest %}
+    <tr>
+      <td>{{ row.question.question_text }}</td>
+      <td>{{ row.quiz.title }}</td>
+      <td>{% if row.success_rate is not None %}{{ row.success_rate }}%{% else %}No attempts yet{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No questions with attempts yet.</p>
+{% endif %}
+{% endblock %}

@@ -244,6 +244,57 @@ def attempt_result(request, pk):
     return render(request, "quizzes/attempt_result.html", {"attempt": attempt})
 
 
+@teacher_required
+def teacher_dashboard(request):
+    """Class results for the teacher: per-quiz averages and hard questions."""
+    from django.db.models import Avg, Count
+
+    from .marking import hardest_questions, question_success_rate
+
+    quizzes = Quiz.objects.filter(created_by=request.user).prefetch_related(
+        "attempts"
+    )
+    quiz_rows = []
+    for quiz in quizzes:
+        attempts = quiz.attempts.filter(submitted_at__isnull=False)
+        stats = attempts.aggregate(
+            average_score=Avg("score"),
+            average_total=Avg("total_questions"),
+            completions=Count("id"),
+        )
+        total = stats["average_total"] or 0
+        average = stats["average_score"] or 0
+        quiz_rows.append(
+            {
+                "quiz": quiz,
+                "average_percent": round(100 * average / total) if total else 0,
+                "completions": stats["completions"],
+            }
+        )
+    hardest = []
+    for quiz in quizzes:
+        for question in hardest_questions(quiz, limit=5):
+            rate = question_success_rate(question)
+            hardest.append(
+                {
+                    "question": question,
+                    "quiz": quiz,
+                    "success_rate": round(rate * 100) if rate is not None else None,
+                }
+            )
+    hardest.sort(key=lambda row: row["success_rate"] if row["success_rate"] is not None else 100)
+    return render(
+        request,
+        "quizzes/teacher_dashboard.html",
+        {
+            "quiz_rows": quiz_rows,
+            "hardest": hardest[:10],
+            "topic_count": Topic.objects.filter(created_by=request.user).count(),
+            "question_count": Question.objects.filter(created_by=request.user).count(),
+        },
+    )
+
+
 @login_required
 def my_progress(request):
     """A student's history: attempts, average per topic, best per quiz."""
