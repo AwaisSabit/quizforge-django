@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}My progress — QuizForge{% endblock %}
+
+{% block content %}
+<h1>My progress</h1>
+<p class="text-muted">Questions attempted: <strong>{{ questions_attempted }}</strong></p>
+
+<h2 class="mt-4">Average score per topic</h2>
+{% if topic_averages %}
+<table class="table">
+  <thead><tr><th>Topic</th><th>Average score</th><th>Attempts</th></tr></thead>
+  <tbody>
+    {% for row in topic_averages %}
+    <tr><td>{{ row.topic }}</td><td>{{ row.average_percent }}%</td><td>{{ row.attempts }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No attempts yet.</p>
+{% endif %}
+
+<h2 class="mt-4">Best score per quiz</h2>
+{% if best_scores %}
+<table class="table">
+  <thead><tr><th>Quiz</th><th>Best score</th></tr></thead>
+  <tbody>
+    {% for row in best_scores %}
+    <tr><td>{{ row.quiz }}</td><td>{{ row.best_percent }}%</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No attempts yet.</p>
+{% endif %}
+
+<h2 class="mt-4">Attempt history</h2>
+{% if attempts %}
+<table class="table">
+  <thead><tr><th>Quiz</th><th>Score</th><th>When</th><th></th></tr></thead>
+  <tbody>
+    {% for attempt in attempts %}
+    <tr>
+      <td>{{ attempt.quiz.title }}</td>
+      <td>{{ attempt.score }} / {{ attempt.total_questions }} ({{ attempt.percentage }}%)</td>
+      <td>{{ attempt.started_at|date:"d M Y, H:i" }}</td>
+      <td><a href="{% url 'attempt_result' attempt.pk %}">Review</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>You have not taken any quiz yet.</p>
+{% endif %}
+{% endblock %}

@@ -16,6 +16,7 @@ urlpatterns = [
     path("topics/<int:pk>/outline/", views.lesson_outline, name="lesson_outline"),
     path("", views.quiz_list, name="quiz_list"),
     path("new/", views.quiz_create, name="quiz_create"),
+    path("progress/", views.my_progress, name="my_progress"),
     path("<int:pk>/", views.quiz_detail, name="quiz_detail"),
     path("<int:pk>/take/", views.take_quiz, name="take_quiz"),
     path("attempts/<int:pk>/", views.attempt_result, name="attempt_result"),

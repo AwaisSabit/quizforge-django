@@ -7,7 +7,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from .decorators import teacher_required
 from .forms import CodeQuestionForm, FactForm, QuestionForm, QuizForm, TopicForm
 from .generator import generate_questions_for_topic
-from .models import Question, Quiz, Topic
+from .models import Attempt, Question, Quiz, Topic
 from .outline import build_lesson_outline
 from .services import assemble_quiz, submit_attempt
 
@@ -242,6 +242,63 @@ def attempt_result(request, pk):
 
         raise PermissionDenied("This attempt is not yours.")
     return render(request, "quizzes/attempt_result.html", {"attempt": attempt})
+
+
+@login_required
+def my_progress(request):
+    """A student's history: attempts, average per topic, best per quiz."""
+    from django.db.models import Avg, Count, Max
+
+    attempts = (
+        Attempt.objects.filter(student=request.user)
+        .select_related("quiz", "quiz__topic")
+        .order_by("-started_at")
+    )
+    per_topic = (
+        attempts.values("quiz__topic__name")
+        .annotate(
+            average=Avg("score"),
+            total=Avg("total_questions"),
+            count=Count("id"),
+        )
+        .order_by("quiz__topic__name")
+    )
+    topic_averages = []
+    for row in per_topic:
+        total = row["total"] or 0
+        average = row["average"] or 0
+        topic_averages.append(
+            {
+                "topic": row["quiz__topic__name"],
+                "average_percent": round(100 * average / total) if total else 0,
+                "attempts": row["count"],
+            }
+        )
+    best_per_quiz = (
+        attempts.values("quiz__title")
+        .annotate(best=Max("score"), total=Max("total_questions"))
+        .order_by("quiz__title")
+    )
+    best_scores = [
+        {
+            "quiz": row["quiz__title"],
+            "best_percent": round(100 * (row["best"] or 0) / (row["total"] or 1)),
+        }
+        for row in best_per_quiz
+    ]
+    questions_attempted = sum(
+        attempt.answers.count() for attempt in attempts
+    )
+    return render(
+        request,
+        "quizzes/progress.html",
+        {
+            "attempts": attempts,
+            "topic_averages": topic_averages,
+            "best_scores": best_scores,
+            "questions_attempted": questions_attempted,
+        },
+    )
 
 
 @teacher_required
