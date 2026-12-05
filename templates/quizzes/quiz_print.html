@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Print — {{ quiz.title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center no-print">
+  <h1>{{ quiz.title }}</h1>
+  <button class="btn btn-primary" onclick="window.print()">Print</button>
+</div>
+<h1 class="d-none d-print-block">{{ quiz.title }}</h1>
+<p class="text-muted">Topic: {{ quiz.topic.name }} · {{ ordered|length }} questions · {{ quiz.time_limit_minutes }} minutes</p>
+<p>Name: ______________________________________ &nbsp; Date: __________________</p>
+
+<ol class="mt-4">
+  {% for item in ordered %}
+  <li class="mb-4">
+    <p><strong>{{ item.question.question_text }}</strong></p>
+    {% if item.question.code %}
+    <pre class="bg-light p-3"><code>{{ item.question.code }}</code></pre>
+    {% endif %}
+    {% if item.question.options %}
+    <ol type="a">
+      {% for option in item.question.options %}
+      <li>{{ option }}</li>
+      {% endfor %}
+    </ol>
+    {% endif %}
+    <p class="mt-2">Answer: ______________________________________</p>
+  </li>
+  {% endfor %}
+</ol>
+<p class="no-print"><a href="{% url 'quiz_detail' quiz.pk %}">&larr; Back to quiz</a></p>
+{% endblock %}

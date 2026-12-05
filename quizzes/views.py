@@ -296,6 +296,50 @@ def teacher_dashboard(request):
 
 
 @login_required
+def quiz_print(request, pk):
+    """A print-friendly quiz page: questions with room to write answers."""
+    quiz = get_object_or_404(
+        Quiz.objects.select_related("topic"), pk=pk
+    )
+    ordered = quiz.quizquestion_set.select_related("question").order_by("order")
+    return render(
+        request,
+        "quizzes/quiz_print.html",
+        {"quiz": quiz, "ordered": ordered},
+    )
+
+
+@teacher_required
+def quiz_export_csv(request, pk):
+    """Download a quiz's attempts as a CSV file."""
+    import csv
+
+    from django.http import HttpResponse
+
+    quiz = get_object_or_404(Quiz, pk=pk)
+    response = HttpResponse(content_type="text/csv")
+    response["Content-Disposition"] = (
+        f'attachment; filename="quiz-{quiz.pk}-results.csv"'
+    )
+    writer = csv.writer(response)
+    writer.writerow(
+        ["Student", "Submitted", "Score", "Total", "Percentage", "Time taken (seconds)"]
+    )
+    for attempt in quiz.attempts.select_related("student").order_by("submitted_at"):
+        writer.writerow(
+            [
+                attempt.student.username,
+                attempt.submitted_at,
+                attempt.score,
+                attempt.total_questions,
+                attempt.percentage(),
+                attempt.time_taken_seconds,
+            ]
+        )
+    return response
+
+
+@login_required
 def my_progress(request):
     """A student's history: attempts, average per topic, best per quiz."""
     from django.db.models import Avg, Count, Max
