@@ -14,18 +14,19 @@
   </form>
   {% endif %}
 </div>
-{% if questions %}
+{% if rows %}
 <table class="table mt-3">
   <thead>
-    <tr><th>Question</th><th>Type</th><th>Difficulty</th><th>Source</th></tr>
+    <tr><th>Question</th><th>Type</th><th>Difficulty</th><th>Classifier suggests</th><th>Source</th></tr>
   </thead>
   <tbody>
-    {% for q in questions %}
+    {% for row in rows %}
     <tr>
-      <td>{{ q.question_text }}</td>
-      <td>{{ q.get_question_type_display }}</td>
-      <td>{{ q.get_difficulty_display }}</td>
-      <td>{{ q.get_source_display }}</td>
+      <td>{{ row.question.question_text }}</td>
+      <td>{{ row.question.get_question_type_display }}</td>
+      <td>{{ row.question.get_difficulty_display }}</td>
+      <td>{% if row.suggested %}{{ row.suggested }}{% else %}—{% endif %}</td>
+      <td>{{ row.question.get_source_display }}</td>
     </tr>
     {% endfor %}
   </tbody>

@@ -64,12 +64,20 @@ def fact_add(request, pk):
 @login_required
 def question_list(request, pk):
     """The question bank for one topic."""
+    from .classifier import suggest_difficulty
+
     topic = get_object_or_404(Topic.objects.prefetch_related("questions"), pk=pk)
     questions = topic.questions.all()
+    rows = []
+    for question in questions:
+        suggested = suggest_difficulty(question.question_text)
+        if suggested == question.difficulty:
+            suggested = None
+        rows.append({"question": question, "suggested": suggested})
     return render(
         request,
         "quizzes/question_list.html",
-        {"topic": topic, "questions": questions},
+        {"topic": topic, "rows": rows},
     )
 
 
