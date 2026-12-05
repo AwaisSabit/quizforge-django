@@ -9,7 +9,7 @@ from .forms import CodeQuestionForm, FactForm, QuestionForm, QuizForm, TopicForm
 from .generator import generate_questions_for_topic
 from .models import Question, Quiz, Topic
 from .outline import build_lesson_outline
-from .services import assemble_quiz
+from .services import assemble_quiz, submit_attempt
 
 
 @login_required
@@ -170,6 +170,63 @@ def quiz_create(request):
     else:
         form = QuizForm()
     return render(request, "quizzes/quiz_form.html", {"form": form})
+
+
+@login_required
+def take_quiz(request, pk):
+    """Take a quiz: all questions on one page with a countdown timer."""
+    from django.utils import timezone
+
+    quiz = get_object_or_404(
+        Quiz.objects.select_related("topic"), pk=pk
+    )
+    ordered = list(
+        quiz.quizquestion_set.select_related("question").order_by("order")
+    )
+    if request.method == "POST":
+        answers = {
+            key[2:]: value
+            for key, value in request.POST.items()
+            if key.startswith("q_")
+        }
+        started_raw = request.POST.get("started_at", "")
+        try:
+            started_at = timezone.datetime.fromisoformat(started_raw)
+        except ValueError:
+            started_at = None
+        attempt = submit_attempt(quiz, request.user, answers, started_at=started_at)
+        messages.success(
+            request,
+            f"You scored {attempt.score} out of {attempt.total_questions}.",
+        )
+        return redirect("attempt_result", pk=attempt.pk)
+    return render(
+        request,
+        "quizzes/take_quiz.html",
+        {
+            "quiz": quiz,
+            "ordered": ordered,
+            "time_limit_seconds": quiz.time_limit_minutes * 60,
+            "started_at": timezone.now().isoformat(),
+        },
+    )
+
+
+@login_required
+def attempt_result(request, pk):
+    """One attempt with its score and per-question answers."""
+    from .models import Attempt
+
+    attempt = get_object_or_404(
+        Attempt.objects.select_related("quiz", "student")
+        .prefetch_related("answers__question"),
+        pk=pk,
+    )
+    if attempt.student != request.user and not request.user.profile.is_teacher:
+        from django.core.exceptions import PermissionDenied
+
+        raise PermissionDenied("This attempt is not yours.")
+    return render(request, "quizzes/attempt_result.html", {"attempt": attempt})
 
 
 @teacher_required

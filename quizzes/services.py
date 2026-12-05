@@ -1,8 +1,11 @@
 """Quiz assembly: pick questions from a topic's bank into a quiz."""
 
 import random
+from datetime import timedelta
 
-from .models import Quiz, QuizQuestion
+from django.utils import timezone
+
+from .models import Attempt, AttemptAnswer, Quiz, QuizQuestion
 
 DIFFICULTY_MIX_CHOICES = [
     ("any", "Any difficulty"),
@@ -64,3 +67,39 @@ def assemble_quiz(topic, created_by, title, count, difficulty_mix, time_limit_mi
     for order, question in enumerate(picked):
         QuizQuestion.objects.create(quiz=quiz, question=question, order=order)
     return quiz
+
+
+def submit_attempt(quiz, student, answers, started_at=None):
+    """Record a finished attempt: store answers, mark them, score it.
+
+    ``answers`` maps question id (as a string) to the given answer text.
+    Returns the saved Attempt.
+    """
+    ordered = list(
+        quiz.quizquestion_set.select_related("question").order_by("order")
+    )
+    attempt = Attempt.objects.create(
+        quiz=quiz,
+        student=student,
+        total_questions=len(ordered),
+    )
+    score = 0
+    for item in ordered:
+        question = item.question
+        given = answers.get(str(question.pk), "")
+        correct = question.check_answer(given)
+        AttemptAnswer.objects.create(
+            attempt=attempt,
+            question=question,
+            given_answer=given,
+            is_correct=correct,
+        )
+        if correct:
+            score += 1
+    attempt.score = score
+    attempt.submitted_at = timezone.now()
+    if started_at is not None:
+        elapsed = (attempt.submitted_at - started_at).total_seconds()
+        attempt.time_taken_seconds = max(0, int(elapsed))
+    attempt.save()
+    return attempt

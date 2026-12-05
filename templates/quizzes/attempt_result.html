@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Your result — {{ attempt.quiz.title }}{% endblock %}
+
+{% block content %}
+<h1>{{ attempt.quiz.title }}</h1>
+<p class="fs-4">You scored <strong>{{ attempt.score }} out of {{ attempt.total_questions }}</strong> ({{ attempt.percentage }}%).</p>
+{% if attempt.time_taken_seconds is not None %}
+<p class="text-muted">Time taken: {{ attempt.time_taken_seconds }} seconds.</p>
+{% endif %}
+
+<ol class="mt-4">
+  {% for answer in attempt.answers.all %}
+  <li class="mb-3">
+    <p><strong>{{ answer.question.question_text }}</strong></p>
+    {% if answer.question.code %}
+    <pre class="bg-light p-3"><code>{{ answer.question.code }}</code></pre>
+    {% endif %}
+    <p>Your answer: {{ answer.given_answer|default:"(no answer)" }}</p>
+    {% if answer.is_correct %}
+    <p class="text-success">Correct</p>
+    {% else %}
+    <p class="text-danger">Wrong — correct answer: {{ answer.question.correct_answer }}</p>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ol>
+<a class="btn btn-primary" href="{% url 'take_quiz' attempt.quiz.pk %}">Retry this quiz</a>
+<a class="btn btn-outline-secondary" href="{% url 'quiz_list' %}">Back to quizzes</a>
+{% endblock %}

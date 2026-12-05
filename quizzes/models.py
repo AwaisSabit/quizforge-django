@@ -165,3 +165,45 @@ class QuizQuestion(models.Model):
 
     def __str__(self):
         return f"{self.quiz.title} — Q{self.order + 1}"
+
+
+class Attempt(models.Model):
+    """One student's run through a quiz."""
+
+    quiz = models.ForeignKey(Quiz, on_delete=models.CASCADE, related_name="attempts")
+    student = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name="attempts"
+    )
+    started_at = models.DateTimeField(auto_now_add=True)
+    submitted_at = models.DateTimeField(null=True, blank=True)
+    score = models.PositiveIntegerField(null=True, blank=True)
+    total_questions = models.PositiveIntegerField(default=0)
+    time_taken_seconds = models.PositiveIntegerField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-started_at"]
+
+    def __str__(self):
+        return f"{self.student.username} — {self.quiz.title}"
+
+    def percentage(self):
+        if not self.total_questions:
+            return 0
+        return round(100 * (self.score or 0) / self.total_questions)
+
+
+class AttemptAnswer(models.Model):
+    """One answer inside an attempt."""
+
+    attempt = models.ForeignKey(
+        Attempt, on_delete=models.CASCADE, related_name="answers"
+    )
+    question = models.ForeignKey(Question, on_delete=models.CASCADE)
+    given_answer = models.TextField(blank=True)
+    is_correct = models.BooleanField(default=False)
+
+    class Meta:
+        unique_together = [("attempt", "question")]
+
+    def __str__(self):
+        return f"{self.attempt} — {self.question.question_text[:40]}"
