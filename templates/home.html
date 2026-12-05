@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="p-5 mb-4 bg-light rounded-3">
+  <div class="container-fluid py-3">
+    <h1 class="display-5 fw-bold">QuizForge</h1>
+    <p class="col-md-8 fs-5">Type a topic and its key facts, and QuizForge builds the quiz for you — multiple-choice, fill-in-the-blank, true or false, and Python code-output questions — then marks your students' answers automatically.</p>
+    {% if user.is_authenticated %}
+    <a class="btn btn-primary btn-lg" href="{% url 'topic_list' %}">My topics</a>
+    <a class="btn btn-outline-secondary btn-lg" href="{% url 'quiz_list' %}">Browse quizzes</a>
+    {% else %}
+    <a class="btn btn-primary btn-lg" href="{% url 'register' %}">Get started</a>
+    <a class="btn btn-outline-secondary btn-lg" href="{% url 'login' %}">Log in</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-4">
+    <h3>For teachers</h3>
+    <p>Add a topic, list its facts, and generate a full quiz in a minute. Print it, export the results, and see which questions your class found hardest.</p>
+  </div>
+  <div class="col-md-4">
+    <h3>For students</h3>
+    <p>Take quizzes with a timer, get your score and the correct answers straight away, and practise with real programs that come with solutions.</p>
+  </div>
+  <div class="col-md-4">
+    <h3>Honest by design</h3>
+    <p>Questions are generated from facts you supply — no black-box AI, no code is ever executed, and a small local model only suggests how hard a question is.</p>
+  </div>
+</div>
+{% endblock %}
