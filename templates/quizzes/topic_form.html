@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}New topic — QuizForge{% endblock %}
+
+{% block content %}
+<h1>New topic</h1>
+<form method="post" class="col-md-8">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn btn-primary" type="submit">Create topic</button>
+</form>
+{% endblock %}

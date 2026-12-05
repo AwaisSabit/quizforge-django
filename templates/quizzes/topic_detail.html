@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}{{ topic.name }} — QuizForge{% endblock %}
+
+{% block content %}
+<h1>{{ topic.name }}</h1>
+{% if topic.subject %}<p class="text-muted">{{ topic.subject }}</p>{% endif %}
+{% if topic.description %}<p>{{ topic.description }}</p>{% endif %}
+{% if topic.source_text %}
+<h3>Source text</h3>
+<p>{{ topic.source_text|linebreaks }}</p>
+{% endif %}
+
+<div class="d-flex justify-content-between align-items-center mt-4">
+  <h2>Facts ({{ topic.facts.count }})</h2>
+  {% if user.profile.is_teacher %}
+  <a class="btn btn-primary" href="{% url 'fact_add' topic.pk %}">Add a fact</a>
+  {% endif %}
+</div>
+{% if topic.facts.all %}
+<table class="table mt-2">
+  <thead>
+    <tr><th>Term</th><th>Definition</th><th>Example</th><th>Difficulty</th></tr>
+  </thead>
+  <tbody>
+    {% for fact in topic.facts.all %}
+    <tr>
+      <td><strong>{{ fact.term }}</strong></td>
+      <td>{{ fact.definition }}</td>
+      <td>{{ fact.example }}</td>
+      <td>{{ fact.get_difficulty_display }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="mt-2">No facts yet — add at least 4 before questions can be generated.</p>
+{% endif %}
+<p><a href="{% url 'topic_list' %}">&larr; Back to topics</a></p>
+{% endblock %}
