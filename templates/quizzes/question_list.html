@@ -17,7 +17,7 @@
 {% if rows %}
 <table class="table mt-3">
   <thead>
-    <tr><th>Question</th><th>Type</th><th>Difficulty</th><th>Classifier suggests</th><th>Source</th></tr>
+    <tr><th>Question</th><th>Type</th><th>Difficulty</th><th>Classifier suggests</th><th>Quality</th><th>Source</th></tr>
   </thead>
   <tbody>
     {% for row in rows %}
@@ -26,6 +26,13 @@
       <td>{{ row.question.get_question_type_display }}</td>
       <td>{{ row.question.get_difficulty_display }}</td>
       <td>{% if row.suggested %}{{ row.suggested }}{% else %}—{% endif %}</td>
+      <td>
+        {% if row.warnings %}
+        <ul class="mb-0 text-warning">
+          {% for warning in row.warnings %}<li>{{ warning }}</li>{% endfor %}
+        </ul>
+        {% else %}OK{% endif %}
+      </td>
       <td>{{ row.question.get_source_display }}</td>
     </tr>
     {% endfor %}
