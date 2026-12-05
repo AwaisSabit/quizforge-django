@@ -6,6 +6,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from .decorators import teacher_required
 from .forms import FactForm, QuestionForm, TopicForm
+from .generator import generate_questions_for_topic
 from .models import Question, Topic
 
 
@@ -90,3 +91,22 @@ def question_add(request, pk):
         "quizzes/question_form.html",
         {"form": form, "topic": topic},
     )
+
+
+@teacher_required
+def generate_questions(request, pk):
+    """Generate questions from a topic's facts and save them to the bank."""
+    topic = get_object_or_404(Topic, pk=pk)
+    if request.method != "POST":
+        return redirect("question_list", pk=topic.pk)
+    created = generate_questions_for_topic(topic, created_by=request.user)
+    if created:
+        messages.success(
+            request, f"Generated {len(created)} questions for '{topic.name}'."
+        )
+    else:
+        messages.warning(
+            request,
+            "Could not generate questions — a topic needs at least 4 facts.",
+        )
+    return redirect("question_list", pk=topic.pk)

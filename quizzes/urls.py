@@ -11,4 +11,5 @@ urlpatterns = [
     path("topics/<int:pk>/facts/new/", views.fact_add, name="fact_add"),
     path("topics/<int:pk>/questions/", views.question_list, name="question_list"),
     path("topics/<int:pk>/questions/new/", views.question_add, name="question_add"),
+    path("topics/<int:pk>/generate/", views.generate_questions, name="generate_questions"),
 ]

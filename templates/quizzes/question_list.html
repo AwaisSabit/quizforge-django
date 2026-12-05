@@ -7,6 +7,10 @@
   <h1>Question bank: {{ topic.name }}</h1>
   {% if user.profile.is_teacher %}
   <a class="btn btn-primary" href="{% url 'question_add' topic.pk %}">Write a question</a>
+  <form method="post" action="{% url 'generate_questions' topic.pk %}" class="d-inline">
+    {% csrf_token %}
+    <button class="btn btn-success" type="submit">Generate questions from facts</button>
+  </form>
   {% endif %}
 </div>
 {% if questions %}
