@@ -8,6 +8,7 @@ from .decorators import teacher_required
 from .forms import CodeQuestionForm, FactForm, QuestionForm, TopicForm
 from .generator import generate_questions_for_topic
 from .models import Question, Topic
+from .outline import build_lesson_outline
 
 
 @login_required
@@ -111,6 +112,14 @@ def question_add_code(request, pk):
         "quizzes/question_code_form.html",
         {"form": form, "topic": topic},
     )
+
+
+@login_required
+def lesson_outline(request, pk):
+    """A printable lesson outline built from a topic's facts."""
+    topic = get_object_or_404(Topic.objects.prefetch_related("facts"), pk=pk)
+    outline = build_lesson_outline(topic)
+    return render(request, "quizzes/lesson_outline.html", {"outline": outline})
 
 
 @teacher_required

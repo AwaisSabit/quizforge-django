@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Lesson outline — {{ outline.topic.name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center no-print">
+  <h1>Lesson outline: {{ outline.topic.name }}</h1>
+  <button class="btn btn-primary" onclick="window.print()">Print</button>
+</div>
+<h1 class="d-none d-print-block">Lesson outline: {{ outline.topic.name }}</h1>
+
+<h2 class="mt-4">Learning objectives</h2>
+<p>By the end of this lesson, students will be able to:</p>
+<ul>
+  {% for objective in outline.objectives %}
+  <li>{{ objective }}</li>
+  {% empty %}
+  <li>No objectives yet — add facts to this topic first.</li>
+  {% endfor %}
+</ul>
+
+<h2 class="mt-4">Key points</h2>
+{% if outline.key_points %}
+<table class="table">
+  <thead><tr><th>Term</th><th>What it means</th><th>Example</th></tr></thead>
+  <tbody>
+    {% for point in outline.key_points %}
+    <tr><td><strong>{{ point.term }}</strong></td><td>{{ point.definition }}</td><td>{{ point.example }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No key points yet.</p>
+{% endif %}
+
+<h2 class="mt-4">Practice set</h2>
+{% if outline.practice %}
+<ol>
+  {% for q in outline.practice %}
+  <li>
+    <p>{{ q.question_text }}</p>
+    {% if q.options %}
+    <ul>
+      {% for option in q.options %}
+      <li>{{ option }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ol>
+{% else %}
+<p>No practice questions yet — the topic needs at least 4 facts.</p>
+{% endif %}
+
+<h2 class="mt-4">Summary</h2>
+<p>{{ outline.summary }}</p>
+<p class="no-print"><a href="{% url 'topic_detail' outline.topic.pk %}">&larr; Back to topic</a></p>
+{% endblock %}
