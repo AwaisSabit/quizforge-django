@@ -207,3 +207,30 @@ class AttemptAnswer(models.Model):
 
     def __str__(self):
         return f"{self.attempt} — {self.question.question_text[:40]}"
+
+
+class PracticeProgram(models.Model):
+    """A practice program: a prompt to solve, with the solution hidden.
+
+    Students try it first and reveal the solution after attempting.
+    """
+
+    topic = models.ForeignKey(
+        Topic, on_delete=models.CASCADE, related_name="practice_programs"
+    )
+    title = models.CharField(max_length=200)
+    prompt = models.TextField()
+    solution_code = models.TextField()
+    difficulty = models.CharField(
+        max_length=10, choices=DIFFICULTY_CHOICES, default="medium"
+    )
+    created_by = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name="practice_programs"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.title

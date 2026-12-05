@@ -23,4 +23,7 @@ urlpatterns = [
     path("<int:pk>/export.csv", views.quiz_export_csv, name="quiz_export_csv"),
     path("<int:pk>/take/", views.take_quiz, name="take_quiz"),
     path("attempts/<int:pk>/", views.attempt_result, name="attempt_result"),
+    path("practice/", views.practice_list, name="practice_list"),
+    path("practice/new/", views.practice_add, name="practice_add"),
+    path("practice/<int:pk>/", views.practice_detail, name="practice_detail"),
 ]

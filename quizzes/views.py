@@ -5,7 +5,14 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .decorators import teacher_required
-from .forms import CodeQuestionForm, FactForm, QuestionForm, QuizForm, TopicForm
+from .forms import (
+    CodeQuestionForm,
+    FactForm,
+    PracticeProgramForm,
+    QuestionForm,
+    QuizForm,
+    TopicForm,
+)
 from .generator import generate_questions_for_topic
 from .models import Attempt, Question, Quiz, Topic
 from .outline import build_lesson_outline
@@ -337,6 +344,46 @@ def quiz_export_csv(request, pk):
             ]
         )
     return response
+
+
+@login_required
+def practice_list(request):
+    """Practice programs, optionally filtered by topic."""
+    topic_id = request.GET.get("topic")
+    programs = PracticeProgram.objects.select_related("topic", "created_by")
+    if topic_id:
+        programs = programs.filter(topic_id=topic_id)
+    topics = Topic.objects.all()
+    return render(
+        request,
+        "quizzes/practice_list.html",
+        {"programs": programs, "topics": topics, "selected_topic": topic_id},
+    )
+
+
+@login_required
+def practice_detail(request, pk):
+    """One practice program; the solution stays hidden until revealed."""
+    program = get_object_or_404(
+        PracticeProgram.objects.select_related("topic"), pk=pk
+    )
+    return render(request, "quizzes/practice_detail.html", {"program": program})
+
+
+@teacher_required
+def practice_add(request):
+    """A teacher writes a practice program with its solution."""
+    if request.method == "POST":
+        form = PracticeProgramForm(request.POST)
+        if form.is_valid():
+            program = form.save(commit=False)
+            program.created_by = request.user
+            program.save()
+            messages.success(request, f"Practice program '{program.title}' added.")
+            return redirect("practice_detail", pk=program.pk)
+    else:
+        form = PracticeProgramForm()
+    return render(request, "quizzes/practice_form.html", {"form": form})
 
 
 @login_required

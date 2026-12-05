@@ -2,7 +2,7 @@
 
 from django.contrib import admin
 
-from .models import Attempt, Fact, Question, Quiz, QuizQuestion, Topic
+from .models import Attempt, Fact, PracticeProgram, Question, Quiz, QuizQuestion, Topic
 
 
 class FactInline(admin.TabularInline):
@@ -50,3 +50,10 @@ class AttemptAdmin(admin.ModelAdmin):
     list_display = ("quiz", "student", "score", "total_questions", "submitted_at")
     list_filter = ("quiz",)
     search_fields = ("student__username",)
+
+
+@admin.register(PracticeProgram)
+class PracticeProgramAdmin(admin.ModelAdmin):
+    list_display = ("title", "topic", "difficulty", "created_by")
+    list_filter = ("difficulty", "topic")
+    search_fields = ("title", "prompt")

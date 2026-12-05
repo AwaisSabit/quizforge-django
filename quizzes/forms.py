@@ -2,7 +2,7 @@
 
 from django import forms
 
-from .models import Fact, Question, Topic
+from .models import Fact, PracticeProgram, Question, Topic
 from .services import DIFFICULTY_MIX_CHOICES
 
 
@@ -135,3 +135,15 @@ class QuizForm(forms.Form):
     time_limit_minutes = forms.IntegerField(
         min_value=1, max_value=180, initial=30, label="Time limit (minutes)"
     )
+
+
+class PracticeProgramForm(forms.ModelForm):
+    class Meta:
+        model = PracticeProgram
+        fields = ["topic", "title", "prompt", "solution_code", "difficulty"]
+        widgets = {
+            "prompt": forms.Textarea(attrs={"rows": 3}),
+            "solution_code": forms.Textarea(
+                attrs={"rows": 8, "class": "font-monospace"}
+            ),
+        }
