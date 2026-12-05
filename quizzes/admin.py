@@ -2,7 +2,7 @@
 
 from django.contrib import admin
 
-from .models import Fact, Topic
+from .models import Fact, Question, Topic
 
 
 class FactInline(admin.TabularInline):
@@ -23,3 +23,10 @@ class FactAdmin(admin.ModelAdmin):
     list_display = ("term", "topic", "difficulty")
     list_filter = ("difficulty", "topic")
     search_fields = ("term", "definition")
+
+
+@admin.register(Question)
+class QuestionAdmin(admin.ModelAdmin):
+    list_display = ("question_text", "topic", "question_type", "difficulty", "source")
+    list_filter = ("question_type", "difficulty", "source", "topic")
+    search_fields = ("question_text",)

@@ -5,8 +5,8 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .decorators import teacher_required
-from .forms import FactForm, TopicForm
-from .models import Topic
+from .forms import FactForm, QuestionForm, TopicForm
+from .models import Question, Topic
 
 
 @login_required
@@ -55,4 +55,38 @@ def fact_add(request, pk):
         form = FactForm()
     return render(
         request, "quizzes/fact_form.html", {"form": form, "topic": topic}
+    )
+
+
+@login_required
+def question_list(request, pk):
+    """The question bank for one topic."""
+    topic = get_object_or_404(Topic.objects.prefetch_related("questions"), pk=pk)
+    questions = topic.questions.all()
+    return render(
+        request,
+        "quizzes/question_list.html",
+        {"topic": topic, "questions": questions},
+    )
+
+
+@teacher_required
+def question_add(request, pk):
+    """A teacher writes one question for the bank."""
+    topic = get_object_or_404(Topic, pk=pk)
+    if request.method == "POST":
+        form = QuestionForm(request.POST)
+        if form.is_valid():
+            question = form.save(commit=False)
+            question.topic = topic
+            question.created_by = request.user
+            question.save()
+            messages.success(request, "Question added to the bank.")
+            return redirect("question_list", pk=topic.pk)
+    else:
+        form = QuestionForm()
+    return render(
+        request,
+        "quizzes/question_form.html",
+        {"form": form, "topic": topic},
     )

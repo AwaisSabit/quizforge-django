@@ -36,5 +36,8 @@
 {% else %}
 <p class="mt-2">No facts yet — add at least 4 before questions can be generated.</p>
 {% endif %}
+<p class="mt-3">
+  <a class="btn btn-outline-primary" href="{% url 'question_list' topic.pk %}">Question bank ({{ topic.questions.count }})</a>
+</p>
 <p><a href="{% url 'topic_list' %}">&larr; Back to topics</a></p>
 {% endblock %}
