@@ -3,6 +3,7 @@
 from django import forms
 
 from .models import Fact, Question, Topic
+from .services import DIFFICULTY_MIX_CHOICES
 
 
 class TopicForm(forms.ModelForm):
@@ -122,3 +123,15 @@ class CodeQuestionForm(forms.Form):
             source=Question.SOURCE_BANK,
             created_by=created_by,
         )
+
+
+class QuizForm(forms.Form):
+    """Assemble a quiz: pick a topic, size, difficulty mix and time limit."""
+
+    title = forms.CharField(max_length=200)
+    topic = forms.ModelChoiceField(queryset=Topic.objects.all())
+    question_count = forms.IntegerField(min_value=1, max_value=50, initial=10)
+    difficulty_mix = forms.ChoiceField(choices=DIFFICULTY_MIX_CHOICES, initial="any")
+    time_limit_minutes = forms.IntegerField(
+        min_value=1, max_value=180, initial=30, label="Time limit (minutes)"
+    )

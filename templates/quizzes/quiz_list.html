@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Quizzes — QuizForge{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center">
+  <h1>Quizzes</h1>
+  {% if user.profile.is_teacher %}
+  <a class="btn btn-primary" href="{% url 'quiz_create' %}">Assemble a quiz</a>
+  {% endif %}
+</div>
+{% if quizzes %}
+<div class="list-group mt-3">
+  {% for quiz in quizzes %}
+  <a href="{% url 'quiz_detail' quiz.pk %}" class="list-group-item list-group-item-action">
+    <div class="d-flex w-100 justify-content-between">
+      <h5 class="mb-1">{{ quiz.title }}</h5>
+      <small>{{ quiz.question_count }} questions · {{ quiz.time_limit_minutes }} min</small>
+    </div>
+    <p class="mb-1">Topic: {{ quiz.topic.name }}</p>
+    <small>By {{ quiz.created_by.username }} · {{ quiz.created_at|date:"d M Y" }}</small>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<p class="mt-3">No quizzes yet. {% if user.profile.is_teacher %}Assemble one from a topic's bank.{% endif %}</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}Assemble a quiz — QuizForge{% endblock %}
+
+{% block content %}
+<h1>Assemble a quiz</h1>
+<p class="text-muted">Questions are picked from the topic's bank and shuffled. If the bank is smaller than the number you ask for, the quiz uses every question it has.</p>
+<form method="post" class="col-md-8">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn btn-primary" type="submit">Assemble quiz</button>
+</form>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}{{ quiz.title }} — QuizForge{% endblock %}
+
+{% block content %}
+<h1>{{ quiz.title }}</h1>
+<p class="text-muted">Topic: {{ quiz.topic.name }} · {{ quiz.question_count }} questions · {{ quiz.time_limit_minutes }} minutes · By {{ quiz.created_by.username }}</p>
+{% if user.is_authenticated %}
+<a class="btn btn-success" href="{% url 'take_quiz' quiz.pk %}">Take this quiz</a>
+{% endif %}
+<ol class="mt-4">
+  {% for item in ordered %}
+  <li class="mb-3">
+    <p><strong>{{ item.question.question_text }}</strong></p>
+    {% if item.question.code %}
+    <pre class="bg-light p-3"><code>{{ item.question.code }}</code></pre>
+    {% endif %}
+    <ul>
+      {% for option in item.question.options %}
+      <li>{{ option }}</li>
+      {% endfor %}
+    </ul>
+    <small class="text-muted">{{ item.question.get_question_type_display }} · {{ item.question.get_difficulty_display }}</small>
+  </li>
+  {% endfor %}
+</ol>
+<p><a href="{% url 'quiz_list' %}">&larr; Back to quizzes</a></p>
+{% endblock %}

@@ -126,3 +126,42 @@ class Question(models.Model):
             raise ValidationError(
                 "The correct answer must be one of the options."
             )
+
+
+class Quiz(models.Model):
+    """A quiz assembled from a topic's question bank."""
+
+    topic = models.ForeignKey(Topic, on_delete=models.CASCADE, related_name="quizzes")
+    title = models.CharField(max_length=200)
+    time_limit_minutes = models.PositiveIntegerField(default=30)
+    questions = models.ManyToManyField(
+        Question, through="QuizQuestion", related_name="quizzes"
+    )
+    created_by = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name="quizzes"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.title
+
+    def question_count(self):
+        return self.questions.count()
+
+
+class QuizQuestion(models.Model):
+    """One question inside a quiz, kept in a fixed order."""
+
+    quiz = models.ForeignKey(Quiz, on_delete=models.CASCADE)
+    question = models.ForeignKey(Question, on_delete=models.CASCADE)
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["order"]
+        unique_together = [("quiz", "question")]
+
+    def __str__(self):
+        return f"{self.quiz.title} — Q{self.order + 1}"

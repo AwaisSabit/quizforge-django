@@ -5,10 +5,11 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .decorators import teacher_required
-from .forms import CodeQuestionForm, FactForm, QuestionForm, TopicForm
+from .forms import CodeQuestionForm, FactForm, QuestionForm, QuizForm, TopicForm
 from .generator import generate_questions_for_topic
-from .models import Question, Topic
+from .models import Question, Quiz, Topic
 from .outline import build_lesson_outline
+from .services import assemble_quiz
 
 
 @login_required
@@ -120,6 +121,55 @@ def lesson_outline(request, pk):
     topic = get_object_or_404(Topic.objects.prefetch_related("facts"), pk=pk)
     outline = build_lesson_outline(topic)
     return render(request, "quizzes/lesson_outline.html", {"outline": outline})
+
+
+@login_required
+def quiz_list(request):
+    """All quizzes, newest first."""
+    quizzes = Quiz.objects.select_related("topic", "created_by")
+    return render(request, "quizzes/quiz_list.html", {"quizzes": quizzes})
+
+
+@login_required
+def quiz_detail(request, pk):
+    """One quiz with its questions in order."""
+    quiz = get_object_or_404(
+        Quiz.objects.select_related("topic").prefetch_related("questions"), pk=pk
+    )
+    ordered = quiz.quizquestion_set.select_related("question").order_by("order")
+    return render(
+        request,
+        "quizzes/quiz_detail.html",
+        {"quiz": quiz, "ordered": ordered},
+    )
+
+
+@teacher_required
+def quiz_create(request):
+    """A teacher assembles a quiz from a topic's bank."""
+    if request.method == "POST":
+        form = QuizForm(request.POST)
+        if form.is_valid():
+            try:
+                quiz = assemble_quiz(
+                    topic=form.cleaned_data["topic"],
+                    created_by=request.user,
+                    title=form.cleaned_data["title"],
+                    count=form.cleaned_data["question_count"],
+                    difficulty_mix=form.cleaned_data["difficulty_mix"],
+                    time_limit_minutes=form.cleaned_data["time_limit_minutes"],
+                )
+            except ValueError as exc:
+                messages.error(request, str(exc))
+                return render(request, "quizzes/quiz_form.html", {"form": form})
+            messages.success(
+                request,
+                f"Quiz '{quiz.title}' assembled with {quiz.question_count()} questions.",
+            )
+            return redirect("quiz_detail", pk=quiz.pk)
+    else:
+        form = QuizForm()
+    return render(request, "quizzes/quiz_form.html", {"form": form})
 
 
 @teacher_required

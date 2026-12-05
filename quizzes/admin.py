@@ -2,7 +2,7 @@
 
 from django.contrib import admin
 
-from .models import Fact, Question, Topic
+from .models import Fact, Question, Quiz, QuizQuestion, Topic
 
 
 class FactInline(admin.TabularInline):
@@ -30,3 +30,16 @@ class QuestionAdmin(admin.ModelAdmin):
     list_display = ("question_text", "topic", "question_type", "difficulty", "source")
     list_filter = ("question_type", "difficulty", "source", "topic")
     search_fields = ("question_text",)
+
+
+class QuizQuestionInline(admin.TabularInline):
+    model = QuizQuestion
+    extra = 0
+
+
+@admin.register(Quiz)
+class QuizAdmin(admin.ModelAdmin):
+    list_display = ("title", "topic", "time_limit_minutes", "created_by", "created_at")
+    list_filter = ("topic",)
+    search_fields = ("title",)
+    inlines = [QuizQuestionInline]
