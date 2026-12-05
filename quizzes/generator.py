@@ -8,6 +8,7 @@ plausible and on-topic, and the correct answer never appears twice.
 """
 
 import random
+import re
 
 from .models import Question
 
@@ -80,6 +81,49 @@ def generate_mcqs(topic, rng=None):
     return questions
 
 
+def generate_blanks(topic, rng=None):
+    """Build fill-in-the-blank questions from a topic's facts.
+
+    The fact's example sentence has its term replaced by a blank, and the
+    student picks the missing term from the term itself plus 3 sibling
+    terms. A fact is skipped when its term does not appear in its example
+    sentence.
+    """
+    rng = rng or random
+    facts = list(topic.facts.all())
+    if len(facts) < MIN_FACTS:
+        return []
+
+    terms = [fact.term for fact in facts]
+    questions = []
+
+    for fact in facts:
+        if not fact.example:
+            continue
+        pattern = re.compile(re.escape(fact.term), re.IGNORECASE)
+        if not pattern.search(fact.example):
+            continue
+        blanked = pattern.sub("____", fact.example, count=1)
+        distractors = _pick_distractors(terms, fact.term, rng=rng)
+        if len(distractors) < 3:
+            continue
+        options = distractors + [fact.term]
+        rng.shuffle(options)
+        questions.append(
+            Question(
+                topic=topic,
+                question_type=Question.TYPE_BLANK,
+                question_text=f"Fill in the blank: {blanked}",
+                options=options,
+                correct_answer=fact.term,
+                difficulty=fact.difficulty,
+                source=Question.SOURCE_GENERATED,
+            )
+        )
+
+    return questions
+
+
 def generate_questions_for_topic(topic, created_by, rng=None):
     """Generate and save every question type for a topic.
 
@@ -88,6 +132,7 @@ def generate_questions_for_topic(topic, created_by, rng=None):
     """
     generated = []
     generated.extend(generate_mcqs(topic, rng=rng))
+    generated.extend(generate_blanks(topic, rng=rng))
     for question in generated:
         question.created_by = created_by
         question.save()
