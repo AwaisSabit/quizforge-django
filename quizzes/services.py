@@ -5,6 +5,7 @@ from datetime import timedelta
 
 from django.utils import timezone
 
+from .marking import mark_answer
 from .models import Attempt, AttemptAnswer, Quiz, QuizQuestion
 
 DIFFICULTY_MIX_CHOICES = [
@@ -87,7 +88,7 @@ def submit_attempt(quiz, student, answers, started_at=None):
     for item in ordered:
         question = item.question
         given = answers.get(str(question.pk), "")
-        correct = question.check_answer(given)
+        correct = mark_answer(question, given)
         AttemptAnswer.objects.create(
             attempt=attempt,
             question=question,
